@@ -1,0 +1,37 @@
+import os
+from elevenlabs import ElevenLabs
+from dotenv import load_dotenv
+
+load_dotenv()
+
+def generate_voice_elevenlabs(text, output_filename="naruto_voice.mp3"):
+    api_key = os.getenv('ELEVENLABS_API_KEY')
+    if not api_key:
+        raise ValueError("ELEVENLABS_API_KEY not found in .env")
+    
+    client = ElevenLabs(api_key=api_key)
+    audio = client.text_to_speech.convert(
+        voice_id="21m00Tcm4TlvDq8ikWAM",
+        model_id="eleven_multilingual_v2",
+        text=text,
+        language_code="hi"
+    )
+    
+    os.makedirs("output", exist_ok=True)
+    output_path = f"output/{output_filename}"
+    
+    with open(output_path, 'wb') as f:
+        for chunk in audio:
+            f.write(chunk)
+    
+    print(f"✅ Voice generated: {output_path}")
+    return output_path
+
+if __name__ == "__main__":
+    naruto_quote = """जब दुनिया ने उसे कमज़ोर समझा, तब उसने हार मानने के बजाय खुद को और मज़बूत बनाया।
+अकेलापन, दर्द और असफलताएँ — ये सब Naruto की ज़िंदगी का हिस्सा थे।
+लेकिन उसका सपना कभी नहीं बदला — Hokage बनना और सबकी पहचान हासिल करना।
+उसने हमें सिखाया कि असली ताकत जन्म से नहीं, बल्कि मेहनत, हिम्मत और कभी हार न मानने वाले जज़्बे से आती है।
+इसीलिए Naruto सिर्फ़ एक किरदार नहीं, बल्कि लाखों लोगों की प्रेरणा है।"""
+    
+    generate_voice_elevenlabs(naruto_quote, "naruto_hindi.mp3")
